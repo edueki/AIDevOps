@@ -9,6 +9,13 @@
 !.gitattributes
 !.env.example
 
+# Claude Code project files (permissions, plugin and marketplace manifests, MCP servers)
+!.claude/
+!.claude-plugin/
+!.mcp.json
+# ...but your own machine settings (KUBECONFIG, AWS profile) stay out of git
+.claude/settings.local.json
+
 # ---------------------------------------------------------------
 # 2. Model artifacts and other generated binaries
 #    (students create these by running the notebooks)
