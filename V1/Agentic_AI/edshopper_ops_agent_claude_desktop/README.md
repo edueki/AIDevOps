@@ -27,6 +27,8 @@ The agent reads and investigates. The only change it can make is a deployment re
 - Prometheus and Grafana in the `monitoring` namespace
 - Read-only access for the agent (step 3)
 
+The scripts in [`../infra`](../infra/README.md) build all of this.
+
 ## 2. Get the project
 
 ```bash
@@ -34,14 +36,17 @@ git clone https://github.com/edueki/AIDevOps.git
 ```
 
 ```bash
-cd AIDevOps/V1/edshopper_ops_agent
+cd AIDevOps/V1/Agentic_AI/edshopper_ops_agent
 ```
 
 Run all the commands below from this folder.
 
 ## 3. Give the agent its own read-only access
 
-The MCP servers read their settings from `~/.edshopper-ops/env`. Create that file:
+**Built the platform with `../infra`?** Its script `06-agent-access.sh` has already done this step.
+Keep `../infra/scripts/grafana.sh` running in a separate terminal, and go to step 4.
+
+**Using your own platform?** Do it by hand. The MCP servers read their settings from `~/.edshopper-ops/env`. Create that file:
 
 ```bash
 mkdir -p ~/.edshopper-ops && touch ~/.edshopper-ops/env && chmod 600 ~/.edshopper-ops/env

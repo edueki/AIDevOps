@@ -14,7 +14,7 @@
 !.claude-plugin/
 !.mcp.json
 # ...but your own machine settings (KUBECONFIG, AWS profile) stay out of git
-.claude/settings.local.json
+**/.claude/settings.local.json
 
 # ---------------------------------------------------------------
 # 2. Model artifacts and other generated binaries
