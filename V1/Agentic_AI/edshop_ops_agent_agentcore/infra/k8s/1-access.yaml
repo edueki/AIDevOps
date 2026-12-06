@@ -1,0 +1,36 @@
+# The namespace, the chatbot's ServiceAccount, and what the agent on AgentCore may do in the cluster (read only).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: edshop-ops-agent
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: edshop-ops-agent-chat                 # linked to an IAM role with EKS Pod Identity, so the chatbot may call the agent
+  namespace: edshop-ops-agent
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: edshop-ops-agent-read
+rules:
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: edshop-ops-agent-read
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edshop-ops-agent-read
+subjects:
+  - kind: Group                  # a Group, not a ServiceAccount: the EKS access entry puts the agent's IAM role in it
+    apiGroup: rbac.authorization.k8s.io
+    name: edshop-ops-agent-read

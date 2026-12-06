@@ -1,0 +1,10 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "bedrock-agentcore:InvokeAgentRuntime",
+      "Resource": ["AGENT_ARN_VALUE", "AGENT_ARN_VALUE/*"]
+    }
+  ]
+}

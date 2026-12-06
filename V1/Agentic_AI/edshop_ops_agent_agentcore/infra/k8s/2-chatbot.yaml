@@ -1,0 +1,52 @@
+# The chat window: its own Deployment and Service. CHATBOT_IMAGE and AGENT_ARN_VALUE are filled in when you apply it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edshop-ops-agent-chat
+  namespace: edshop-ops-agent
+spec:
+  replicas: 1                      # one, because the chat on screen is kept inside the process
+  selector:
+    matchLabels:
+      app: edshop-ops-agent-chat
+  template:
+    metadata:
+      labels:
+        app: edshop-ops-agent-chat
+    spec:
+      serviceAccountName: edshop-ops-agent-chat             # gets AWS credentials through EKS Pod Identity
+      automountServiceAccountToken: false      # the chatbot needs no access to the cluster
+      containers:
+        - name: chatbot
+          image: CHATBOT_IMAGE
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8501
+          env:
+            - name: AGENT_ARN
+              value: "AGENT_ARN_VALUE"
+            - name: CHAT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: edshop-ops-agent-login
+                  key: password
+          readinessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: 8501
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edshop-ops-agent-chat
+  namespace: edshop-ops-agent
+spec:
+  type: ClusterIP
+  selector:
+    app: edshop-ops-agent-chat
+  ports:
+    - port: 80
+      targetPort: 8501

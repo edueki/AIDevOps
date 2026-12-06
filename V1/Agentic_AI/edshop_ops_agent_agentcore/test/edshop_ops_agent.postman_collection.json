@@ -1,0 +1,259 @@
+{
+  "info": {
+    "name": "edshop-ops-agent",
+    "description": "Calls the agent on Amazon Bedrock AgentCore, signed with your AWS keys.\n\nSet agent_arn, aws_access_key_id and aws_secret_access_key (and aws_session_token only for temporary keys). Type them as local values: never export or commit a collection that holds keys.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "awsv4",
+    "awsv4": [
+      {
+        "key": "accessKey",
+        "value": "{{aws_access_key_id}}",
+        "type": "string"
+      },
+      {
+        "key": "secretKey",
+        "value": "{{aws_secret_access_key}}",
+        "type": "string"
+      },
+      {
+        "key": "sessionToken",
+        "value": "{{aws_session_token}}",
+        "type": "string"
+      },
+      {
+        "key": "region",
+        "value": "{{region}}",
+        "type": "string"
+      },
+      {
+        "key": "service",
+        "value": "bedrock-agentcore",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// AgentCore wants the ARN URL-encoded in the address",
+          "const arn = pm.variables.get('agent_arn');",
+          "if (!arn) { throw new Error('Set the variable agent_arn first (see the README)'); }",
+          "pm.variables.set('agent_arn_encoded', encodeURIComponent(arn.trim()));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "region",
+      "value": "us-east-1"
+    },
+    {
+      "key": "agent_arn",
+      "value": ""
+    },
+    {
+      "key": "session_id",
+      "value": "postman-session-000000000000000000001"
+    },
+    {
+      "key": "aws_access_key_id",
+      "value": ""
+    },
+    {
+      "key": "aws_secret_access_key",
+      "value": ""
+    },
+    {
+      "key": "aws_session_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. List the deployments",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the agent answered', () => {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json()).to.have.property('answer');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Amzn-Bedrock-AgentCore-Runtime-Session-Id",
+            "value": "{{session_id}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"List the deployments\",\n  \"namespace\": \"edshopper\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://bedrock-agentcore.{{region}}.amazonaws.com/runtimes/{{agent_arn_encoded}}/invocations?qualifier=DEFAULT",
+          "protocol": "https",
+          "host": [
+            "bedrock-agentcore",
+            "{{region}}",
+            "amazonaws",
+            "com"
+          ],
+          "path": [
+            "runtimes",
+            "{{agent_arn_encoded}}",
+            "invocations"
+          ],
+          "query": [
+            {
+              "key": "qualifier",
+              "value": "DEFAULT"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Follow-up in the same session",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the agent answered', () => {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json()).to.have.property('answer');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Amzn-Bedrock-AgentCore-Runtime-Session-Id",
+            "value": "{{session_id}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"Which of them has the most replicas?\",\n  \"namespace\": \"edshopper\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://bedrock-agentcore.{{region}}.amazonaws.com/runtimes/{{agent_arn_encoded}}/invocations?qualifier=DEFAULT",
+          "protocol": "https",
+          "host": [
+            "bedrock-agentcore",
+            "{{region}}",
+            "amazonaws",
+            "com"
+          ],
+          "path": [
+            "runtimes",
+            "{{agent_arn_encoded}}",
+            "invocations"
+          ],
+          "query": [
+            {
+              "key": "qualifier",
+              "value": "DEFAULT"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. A new session does not remember",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the agent answered', () => {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json()).to.have.property('answer');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Amzn-Bedrock-AgentCore-Runtime-Session-Id",
+            "value": "postman-session-000000000000000000002"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"What did I just ask you?\",\n  \"namespace\": \"edshopper\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://bedrock-agentcore.{{region}}.amazonaws.com/runtimes/{{agent_arn_encoded}}/invocations?qualifier=DEFAULT",
+          "protocol": "https",
+          "host": [
+            "bedrock-agentcore",
+            "{{region}}",
+            "amazonaws",
+            "com"
+          ],
+          "path": [
+            "runtimes",
+            "{{agent_arn_encoded}}",
+            "invocations"
+          ],
+          "query": [
+            {
+              "key": "qualifier",
+              "value": "DEFAULT"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
