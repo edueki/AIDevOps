@@ -1,0 +1,13 @@
+# Use Python 3.11. The SageMaker scikit-learn container runs scikit-learn 1.2.1,
+# so the model must be trained with the same version.
+scikit-learn==1.2.1
+numpy<2
+pandas<2.3.4
+mlflow>=3.4
+sagemaker-mlflow>=0.7
+sagemaker>=2.224,<3
+boto3
+datasets
+pyarrow>=19,<22    # newer pyarrow needs NumPy 2, scikit-learn 1.2.1 needs NumPy 1
+matplotlib
+ipykernel

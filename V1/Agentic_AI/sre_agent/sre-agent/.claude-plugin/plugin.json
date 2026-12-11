@@ -1,0 +1,14 @@
+{
+  "name": "sre-agent",
+  "version": "0.1.0",
+  "description": "SRE agent for edueki/edshopper: writes Terraform PRs, reads plans, watches pipelines. Never applies or merges.",
+  "userConfig": {
+    "github_token": {
+      "type": "string",
+      "title": "GitHub token",
+      "description": "Fine-grained token for edueki/edshopper only. Metadata read, Contents write, Pull requests write, Actions read. Nothing else.",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}
